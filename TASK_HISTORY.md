@@ -3,6 +3,12 @@
 ## Current Backlog
 - None. All tasks completed.
 
+## 2026-12-24 17:01:00
+- Synced `dev` branch with `main` and cleaned up unused PythonAnywhere POC:
+  - Merged `main` into `dev` to bring in the PostgreSQL `psycopg` driver fix (`config.py`, `requirements.txt`).
+  - Removed unused `poc_pa_checker.py` diagnostic script from `dev`.
+  - Pushed updated `dev` branch to `origin/dev` to verify Railway Dev deployment workflow.
+
 ## 2026-09-28 11:08:00
 - Resolved Railway production startup crash caused by missing `psycopg` driver:
   - Updated `config.py` to explicitly normalize `DATABASE_URL` / `POSTGRES_URL` connection strings to `postgresql+psycopg2://`.
