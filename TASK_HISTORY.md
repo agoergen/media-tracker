@@ -1,8 +1,13 @@
 # LeisureLedger TASK_HISTORY.md
 
 ## Current Backlog
-- Wrapped Module 2: Build `app/wrapped.py` aggregation & Python smart-template narrative engine (Q1/Q2/Q3 + Jan Full Year in Review, genres across Movies/TV/Games/Books, book authors, game platforms, streaming services, busiest weeks, up to 15 movie posters, annual goals recap).
 - Wrapped Module 3: Build `/wrapped` & `/wrapped/<period>` routes, minimalist `wrapped.html` UI, and 15-day seasonal banner on `/` (Jan 1–15, Apr 1–15, Jul 1–15, Oct 1–15).
+
+## 2026-12-24 23:49:00
+- Completed Module 2 of Wrapped feature (Aggregation & Python Smart-Template Narrative Engine):
+  - Created `app/wrapped.py` with period parsing (`YYYY`, `YYYY-q1`–`q4`), 15-day active banner window detection (Jan 1–15 full-year review; Apr/Jul/Oct 1–15 quarterly recaps), available period discovery, cross-category stats aggregation (genres across Movies/TV/Games/Books, book authors & formats, game platforms & franchises, movie/TV streaming services, busiest Mon–Sun weeks, up to 15 evenly sampled local movie posters, full-year YoY delta & goals/targets recap), and smart Python plain-language narrative generation.
+  - Added **Genres** row to the expandable details panels on `app/templates/movies.html` and `app/templates/tv.html`.
+  - Verified window logic, empty-period handling, 15-poster cap, busiest-week grouping, and narrative output with local Python unit tests.
 
 ## 2026-12-24 23:42:00
 - Completed Module 1 of Wrapped feature (Movie & TV Genres schema + TMDB backfill):

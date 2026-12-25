@@ -145,6 +145,7 @@
                                         <p><strong>Director:</strong> {{ movie.director }}</p>
                                         <p><strong>Writer:</strong> {{ movie.writer }}</p>
                                         <p><strong>Cast:</strong> {{ movie.leading_actors }}</p>
+                                        <p><strong>Genres:</strong> {{ movie.genres or 'N/A' }}</p>
                                         <p><strong>Certification:</strong> {{ movie.certification or 'N/A' }}</p>
                                         <p><strong>Budget:</strong> ${{ "{:,}".format(movie.budget) if movie.budget else 'N/A' }}</p>
                                         <p><strong>Revenue:</strong> ${{ "{:,}".format(movie.revenue) if movie.revenue else 'N/A' }}</p>
