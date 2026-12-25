@@ -6,11 +6,14 @@
 <div class="dashboard-hero">
     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 2rem; gap: 1rem;">
         <h1>Metrics</h1>
-        <div class="metrics-selector-container">
-            <a href="{{ url_for('main.metrics', view_year='all') }}" class="metrics-pill {% if view_year == 'all' %}active{% endif %}">All Time</a>
-            {% for yr in sorted_years %}
-                <a href="{{ url_for('main.metrics', view_year=yr) }}" class="metrics-pill {% if view_year == yr|string %}active{% endif %}">{{ yr }}</a>
-            {% endfor %}
+        <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+            <div class="metrics-selector-container">
+                <a href="{{ url_for('main.metrics', view_year='all') }}" class="metrics-pill {% if view_year == 'all' %}active{% endif %}">All Time</a>
+                {% for yr in sorted_years %}
+                    <a href="{{ url_for('main.metrics', view_year=yr) }}" class="metrics-pill {% if view_year == yr|string %}active{% endif %}">{{ yr }}</a>
+                {% endfor %}
+            </div>
+            <a href="{{ url_for('main.wrapped') }}" class="btn btn-secondary" style="font-size: 0.85rem; padding: 8px 14px; border-radius: 999px; text-decoration: none;">Wrapped Recaps →</a>
         </div>
     </div>
 

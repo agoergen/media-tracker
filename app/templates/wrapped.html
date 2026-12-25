@@ -1,0 +1,717 @@
+{% extends "base.html" %}
+
+{% block title %}{{ report.period.label }} - LeisureLedger{% endblock %}
+
+{% block content %}
+<style>
+    .wrapped-page {
+        padding: 2.5rem 0 4rem 0;
+    }
+    .wrapped-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        flex-wrap: wrap;
+        gap: 1.25rem;
+        margin-bottom: 2rem;
+    }
+    .wrapped-eyebrow {
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--text-muted);
+        margin-bottom: 0.4rem;
+    }
+    .wrapped-header h1 {
+        margin-bottom: 0.25rem;
+        line-height: 1.15;
+    }
+    .wrapped-date-range {
+        color: var(--text-muted);
+        font-size: 0.95rem;
+    }
+    .wrapped-period-select {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+    }
+    .wrapped-period-select label {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        font-weight: 500;
+    }
+    .wrapped-period-select select {
+        padding: 8px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--border-color);
+        background: var(--white);
+        color: var(--text-main);
+        font-family: var(--primary-font);
+        font-size: 0.9rem;
+        cursor: pointer;
+    }
+
+    /* Narrative Hero Card */
+    .wrapped-story-card {
+        background: #111827;
+        color: #f9fafb;
+        border-radius: 16px;
+        padding: 2.25rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.2);
+    }
+    .wrapped-story-card h2 {
+        font-size: 1.65rem;
+        line-height: 1.25;
+        margin-bottom: 1.25rem;
+        color: #ffffff;
+    }
+    .wrapped-story-card p {
+        color: #d1d5db;
+        font-size: 1.02rem;
+        line-height: 1.7;
+        margin-bottom: 1rem;
+        max-width: 78ch;
+    }
+    .wrapped-story-card p:last-child {
+        margin-bottom: 0;
+    }
+
+    /* Top KPI Strip */
+    .wrapped-kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2.5rem;
+    }
+    .wrapped-kpi {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 1.25rem 1.4rem;
+    }
+    .wrapped-kpi-label {
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--text-muted);
+        margin-bottom: 0.35rem;
+    }
+    .wrapped-kpi-value {
+        font-size: 2rem;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        color: var(--text-main);
+        line-height: 1.1;
+    }
+    .wrapped-kpi-sub {
+        font-size: 0.82rem;
+        color: var(--text-muted);
+        margin-top: 0.35rem;
+    }
+    .wrapped-yoy-pill {
+        display: inline-block;
+        margin-top: 0.5rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: #e5e7eb;
+        color: #111827;
+    }
+
+    /* Section Headers */
+    .wrapped-section {
+        margin-bottom: 2.75rem;
+    }
+    .wrapped-section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 1.25rem;
+        padding-bottom: 0.6rem;
+        border-bottom: 1px solid var(--border-color);
+    }
+    .wrapped-section-header h2 {
+        font-size: 1.35rem;
+        margin: 0;
+    }
+    .wrapped-section-sub {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+    }
+
+    /* Movie Poster Wall (capped at 15) */
+    .poster-wall {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+        gap: 0.9rem;
+    }
+    .poster-tile {
+        position: relative;
+        border-radius: 8px;
+        overflow: hidden;
+        background: #e5e7eb;
+        aspect-ratio: 2 / 3;
+        border: 1px solid var(--border-color);
+    }
+    .poster-tile img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+    .poster-tile-caption {
+        position: absolute;
+        inset: auto 0 0 0;
+        background: linear-gradient(transparent, rgba(0, 0, 0, 0.82));
+        color: #fff;
+        padding: 1.25rem 0.5rem 0.45rem 0.5rem;
+        font-size: 0.72rem;
+        line-height: 1.25;
+        font-weight: 500;
+        opacity: 0;
+        transition: opacity 0.18s ease;
+    }
+    .poster-tile:hover .poster-tile-caption {
+        opacity: 1;
+    }
+    .poster-extra-note {
+        margin-top: 0.85rem;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+    }
+
+    /* Busiest Weeks */
+    .weeks-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+        gap: 1.25rem;
+    }
+    .week-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 1.35rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.85rem;
+    }
+    .week-card.peak {
+        background: var(--white);
+        border-color: var(--accent);
+        box-shadow: 0 6px 20px -10px rgba(0, 0, 0, 0.12);
+    }
+    .week-card-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 0.75rem;
+    }
+    .week-rank {
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--text-muted);
+        margin-bottom: 0.2rem;
+    }
+    .week-card.peak .week-rank {
+        color: var(--accent);
+    }
+    .week-range {
+        font-size: 1.15rem;
+        font-weight: 600;
+        color: var(--text-main);
+    }
+    .week-count-badge {
+        background: #111827;
+        color: #ffffff;
+        font-size: 0.8rem;
+        font-weight: 600;
+        padding: 4px 10px;
+        border-radius: 999px;
+        white-space: nowrap;
+    }
+    .week-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+    }
+    .mini-pill {
+        font-size: 0.74rem;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: #e5e7eb;
+        color: #374151;
+        font-weight: 500;
+    }
+    .week-items-list {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        font-size: 0.86rem;
+        color: var(--text-main);
+        border-top: 1px solid var(--border-color);
+        padding-top: 0.75rem;
+    }
+    .week-items-list li {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.5rem;
+    }
+    .week-item-cat {
+        color: var(--text-muted);
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        flex-shrink: 0;
+    }
+
+    /* Taste Breakdown Cards */
+    .taste-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+    }
+    .taste-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+    .taste-card h3 {
+        font-size: 1.05rem;
+        margin: 0;
+        padding-bottom: 0.6rem;
+        border-bottom: 1px solid var(--border-color);
+    }
+    .taste-bars {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+    .sub-breakdown {
+        border-top: 1px solid var(--border-color);
+        padding-top: 0.85rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+    }
+    .sub-breakdown-row {
+        font-size: 0.82rem;
+        color: var(--text-muted);
+    }
+    .sub-breakdown-row strong {
+        color: var(--text-main);
+    }
+
+    /* Annual Goals Recap */
+    .goals-recap-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 1rem;
+    }
+    .goal-recap-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 1.25rem;
+    }
+    .goal-recap-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.75rem;
+    }
+    .goal-status-badge {
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        padding: 2px 7px;
+        border-radius: 999px;
+        background: #e5e7eb;
+        color: #374151;
+    }
+    .goal-status-badge.met {
+        background: #d1fae5;
+        color: #065f46;
+    }
+    .targets-chip-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 1rem;
+    }
+    .target-chip {
+        font-size: 0.82rem;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        color: var(--text-main);
+    }
+
+    @media (max-width: 640px) {
+        .wrapped-story-card {
+            padding: 1.5rem;
+        }
+        .wrapped-story-card h2 {
+            font-size: 1.35rem;
+        }
+        .poster-wall {
+            grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+        }
+    }
+</style>
+
+<div class="wrapped-page">
+    <!-- Header & Period Switcher -->
+    <div class="wrapped-header">
+        <div>
+            <div class="wrapped-eyebrow">
+                {% if report.period.kind == 'year' %}Year in Review{% else %}Quarterly Wrapped{% endif %}
+            </div>
+            <h1>{{ report.period.label }}</h1>
+            <div class="wrapped-date-range">{{ report.period.date_range_label }}</div>
+        </div>
+
+        <form class="wrapped-period-select">
+            <label for="wrappedPeriod">Period:</label>
+            <select id="wrappedPeriod" onchange="window.location.href='/wrapped/' + this.value">
+                {% for p in available_periods %}
+                    <option value="{{ p.slug }}" {% if p.slug == report.period.slug %}selected{% endif %}>
+                        {{ p.short_label }}
+                    </option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+
+    <!-- Plain-Language Narrative -->
+    <section class="wrapped-story-card">
+        <h2>{{ report.narrative.headline }}</h2>
+        {% for paragraph in report.narrative.paragraphs %}
+            <p>{{ paragraph }}</p>
+        {% endfor %}
+    </section>
+
+    <!-- Key Numbers Strip -->
+    <section class="wrapped-kpi-grid">
+        <div class="wrapped-kpi">
+            <div class="wrapped-kpi-label">Total Logged</div>
+            <div class="wrapped-kpi-value">{{ report.totals.all }}</div>
+            <div class="wrapped-kpi-sub">{{ report.totals.new }} new · {{ report.totals.revisits }} revisits</div>
+            {% if report.yoy %}
+                <span class="wrapped-yoy-pill">
+                    {% if report.yoy.delta > 0 %}+{{ report.yoy.delta }} (+{{ report.yoy.pct_change }}%){% elif report.yoy.delta < 0 %}{{ report.yoy.delta }} ({{ report.yoy.pct_change }}%){% else %}Even{% endif %} vs {{ report.yoy.prior_year }}
+                </span>
+            {% endif %}
+        </div>
+        <div class="wrapped-kpi">
+            <div class="wrapped-kpi-label">Movies</div>
+            <div class="wrapped-kpi-value">{{ report.totals.movie }}</div>
+            <div class="wrapped-kpi-sub">
+                {% if report.totals.movie_runtime_hours > 0 %}
+                    ~{{ report.totals.movie_runtime_hours }} hrs watched
+                {% else %}
+                    {{ report.totals.movie_new }} new watches
+                {% endif %}
+            </div>
+        </div>
+        <div class="wrapped-kpi">
+            <div class="wrapped-kpi-label">TV Seasons</div>
+            <div class="wrapped-kpi-value">{{ report.totals.tv }}</div>
+            <div class="wrapped-kpi-sub">{{ "{:,}".format(report.totals.tv_episodes) }} episodes</div>
+        </div>
+        <div class="wrapped-kpi">
+            <div class="wrapped-kpi-label">Games</div>
+            <div class="wrapped-kpi-value">{{ report.totals.game }}</div>
+            <div class="wrapped-kpi-sub">{{ report.totals.game_new }} new completions</div>
+        </div>
+        <div class="wrapped-kpi">
+            <div class="wrapped-kpi-label">Books</div>
+            <div class="wrapped-kpi-value">{{ report.totals.book }}</div>
+            <div class="wrapped-kpi-sub">
+                {% if report.totals.book_pages > 0 %}
+                    {{ "{:,}".format(report.totals.book_pages) }} pages
+                {% else %}
+                    {{ report.totals.book_new }} new reads
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    {% if report.totals.all > 0 %}
+    <!-- Movie Poster Wall -->
+    {% if report.movie_posters %}
+    <section class="wrapped-section">
+        <div class="wrapped-section-header">
+            <h2>Movies on Screen</h2>
+            <span class="wrapped-section-sub">
+                Showing {{ report.movie_posters|length }} poster{% if report.movie_posters|length != 1 %}s{% endif %}
+                {% if report.movie_posters_extra > 0 %}of {{ report.movie_posters|length + report.movie_posters_extra }} unique films{% endif %}
+            </span>
+        </div>
+        <div class="poster-wall">
+            {% for movie in report.movie_posters %}
+                <div class="poster-tile" title="{{ movie.title }}{% if movie.release_year %} ({{ movie.release_year }}){% endif %}">
+                    <img src="{{ url_for('main.serve_poster', filename=movie.poster_path) }}" alt="{{ movie.title }} poster" loading="lazy">
+                    <div class="poster-tile-caption">
+                        {{ movie.title }}{% if movie.release_year %} ({{ movie.release_year }}){% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        {% if report.movie_posters_extra > 0 %}
+            <p class="poster-extra-note">+ {{ report.movie_posters_extra }} more movie{% if report.movie_posters_extra != 1 %}s{% endif %} watched during {{ report.period.short_label }}.</p>
+        {% endif %}
+    </section>
+    {% endif %}
+
+    <!-- Busiest Weeks -->
+    {% if report.busiest_weeks %}
+    <section class="wrapped-section">
+        <div class="wrapped-section-header">
+            <h2>Busiest Weeks</h2>
+            <span class="wrapped-section-sub">Top calendar weeks (Mon – Sun) across Movies, TV, Games &amp; Books</span>
+        </div>
+        <div class="weeks-grid">
+            {% for week in report.busiest_weeks %}
+            <div class="week-card {% if loop.first %}peak{% endif %}">
+                <div class="week-card-top">
+                    <div>
+                        <div class="week-rank">#{{ loop.index }}{% if loop.first %} Busiest Week{% endif %}</div>
+                        <div class="week-range">{{ week.label }}</div>
+                    </div>
+                    <span class="week-count-badge">{{ week.count }} item{% if week.count != 1 %}s{% endif %}</span>
+                </div>
+
+                <div class="week-pills">
+                    {% if week.breakdown.movie %}<span class="mini-pill">{{ week.breakdown.movie }} movie{% if week.breakdown.movie != 1 %}s{% endif %}</span>{% endif %}
+                    {% if week.breakdown.tv %}<span class="mini-pill">{{ week.breakdown.tv }} TV</span>{% endif %}
+                    {% if week.breakdown.game %}<span class="mini-pill">{{ week.breakdown.game }} game{% if week.breakdown.game != 1 %}s{% endif %}</span>{% endif %}
+                    {% if week.breakdown.book %}<span class="mini-pill">{{ week.breakdown.book }} book{% if week.breakdown.book != 1 %}s{% endif %}</span>{% endif %}
+                </div>
+
+                <ul class="week-items-list">
+                    {% for item in week.items[:6] %}
+                    <li>
+                        <span>{{ item.title }}</span>
+                        <span class="week-item-cat">{{ item.category }}</span>
+                    </li>
+                    {% endfor %}
+                    {% if week.items|length > 6 %}
+                    <li style="color: var(--text-muted); font-style: italic;">
+                        <span>+ {{ week.items|length - 6 }} more</span>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Taste Breakdown: Genres, Streaming, Platforms, Authors -->
+    <section class="wrapped-section">
+        <div class="wrapped-section-header">
+            <h2>What You Were Into</h2>
+            <span class="wrapped-section-sub">Genres, streaming services, platforms &amp; authors</span>
+        </div>
+
+        <div class="taste-grid">
+            <!-- Genres -->
+            <div class="taste-card">
+                <h3>Top Genres (All Media)</h3>
+                {% if report.genres.overall %}
+                    <div class="taste-bars">
+                        {% for g in report.genres.overall %}
+                        <div class="dist-row">
+                            <div class="dist-info">
+                                <span class="dist-name">{{ g.name }}</span>
+                                <span class="dist-num">{{ g.count }}</span>
+                            </div>
+                            <div class="dist-bar"><div class="dist-fill" style="width: {{ g.bar_pct }}%;"></div></div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="sub-breakdown">
+                        {% for key, label in [('movie', 'Movies'), ('tv', 'TV'), ('game', 'Games'), ('book', 'Books')] %}
+                            {% set cat_genres = report.genres.by_category[key] %}
+                            {% if cat_genres %}
+                            <div class="sub-breakdown-row">
+                                <strong>{{ label }}:</strong>
+                                {% for cg in cat_genres[:3] %}{{ cg.name }} ({{ cg.count }}){% if not loop.last %}, {% endif %}{% endfor %}
+                            </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="no-data">No genre data recorded for this period yet.</p>
+                {% endif %}
+            </div>
+
+            <!-- Streaming Services (Movies & TV) -->
+            <div class="taste-card">
+                <h3>Streaming &amp; Where You Watched</h3>
+                {% if report.streaming.combined %}
+                    <div class="taste-bars">
+                        {% for svc in report.streaming.combined %}
+                        <div class="dist-row">
+                            <div class="dist-info">
+                                <span class="dist-name">{{ svc.name }}</span>
+                                <span class="dist-num">{{ svc.count }}</span>
+                            </div>
+                            <div class="dist-bar"><div class="dist-fill" style="width: {{ svc.bar_pct }}%;"></div></div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="sub-breakdown">
+                        {% if report.streaming.movies %}
+                        <div class="sub-breakdown-row">
+                            <strong>Movies:</strong>
+                            {% for s in report.streaming.movies[:3] %}{{ s.name }} ({{ s.count }}){% if not loop.last %}, {% endif %}{% endfor %}
+                        </div>
+                        {% endif %}
+                        {% if report.streaming.tv %}
+                        <div class="sub-breakdown-row">
+                            <strong>TV:</strong>
+                            {% for s in report.streaming.tv[:3] %}{{ s.name }} ({{ s.count }}){% if not loop.last %}, {% endif %}{% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <p class="no-data">No movie or TV streaming services logged for this period.</p>
+                {% endif %}
+            </div>
+
+            <!-- Gaming Platforms -->
+            <div class="taste-card">
+                <h3>Gaming Platforms</h3>
+                {% if report.platforms %}
+                    <div class="taste-bars">
+                        {% for plat in report.platforms %}
+                        <div class="dist-row">
+                            <div class="dist-info">
+                                <span class="dist-name">{{ plat.name }}</span>
+                                <span class="dist-num">{{ plat.count }}</span>
+                            </div>
+                            <div class="dist-bar"><div class="dist-fill" style="width: {{ plat.bar_pct }}%;"></div></div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% if report.franchises %}
+                    <div class="sub-breakdown">
+                        <div class="sub-breakdown-row">
+                            <strong>Top Franchises:</strong>
+                            {% for fr in report.franchises[:3] %}{{ fr.name }} ({{ fr.count }}){% if not loop.last %}, {% endif %}{% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                {% else %}
+                    <p class="no-data">No games finished during this period.</p>
+                {% endif %}
+            </div>
+
+            <!-- Book Authors -->
+            <div class="taste-card">
+                <h3>Book Authors</h3>
+                {% if report.authors %}
+                    <div class="taste-bars">
+                        {% for auth in report.authors %}
+                        <div class="dist-row">
+                            <div class="dist-info">
+                                <span class="dist-name">{{ auth.name }}</span>
+                                <span class="dist-num">{{ auth.count }}</span>
+                            </div>
+                            <div class="dist-bar"><div class="dist-fill" style="width: {{ auth.bar_pct }}%;"></div></div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% if report.book_formats %}
+                    <div class="sub-breakdown">
+                        <div class="sub-breakdown-row">
+                            <strong>Formats:</strong>
+                            {% for fmt in report.book_formats[:3] %}{{ fmt.name }} ({{ fmt.count }}){% if not loop.last %}, {% endif %}{% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                {% else %}
+                    <p class="no-data">No books finished during this period.</p>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <!-- Annual Goals & Target Stars Recap (Full-Year only) -->
+    {% if report.goals and (report.goals.categories or report.goals.targets_total > 0) %}
+    <section class="wrapped-section">
+        <div class="wrapped-section-header">
+            <h2>{{ report.period.year }} Goals Recap</h2>
+            <span class="wrapped-section-sub">
+                {% if report.goals.targets_total > 0 %}
+                    {{ report.goals.targets_completed }} of {{ report.goals.targets_total }} target titles completed
+                {% else %}
+                    Year-end progress vs. your {{ report.period.year }} targets
+                {% endif %}
+            </span>
+        </div>
+
+        {% if report.goals.categories %}
+        <div class="goals-recap-grid">
+            {% for cat in report.goals.categories %}
+            <div class="goal-recap-card">
+                <div class="goal-recap-head">
+                    <strong>{{ cat.label }}</strong>
+                    <span class="goal-status-badge {% if cat.met_new %}met{% endif %}">
+                        {% if cat.met_new %}Goal Met{% else %}{{ cat.new_pct }}%{% endif %}
+                    </span>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted);">
+                    <span>New Media</span>
+                    <span>{{ cat.new_count }} / {{ cat.goal }}</span>
+                </div>
+                <div class="progress-container" style="height: 6px; margin-top: 4px;">
+                    <div class="progress-bar {% if cat.met_new %}complete{% endif %}" style="width: {{ cat.new_pct }}%;"></div>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted); margin-top: 8px;">
+                    <span>All Media</span>
+                    <span>{{ cat.all_count }} / {{ cat.goal }}</span>
+                </div>
+                <div class="progress-container" style="height: 6px; margin-top: 4px;">
+                    <div class="progress-bar revisit" style="width: {{ cat.all_pct }}%;"></div>
+                </div>
+
+                {% if cat.stars > 0 %}
+                <div style="margin-top: 10px; font-size: 0.95rem;">
+                    {% for _ in range(cat.stars) %}⭐{% endfor %}
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if report.goals.completed_targets %}
+        <div class="targets-chip-row">
+            {% for tg in report.goals.completed_targets %}
+                <span class="target-chip">⭐ {{ tg.title }}</span>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </section>
+    {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

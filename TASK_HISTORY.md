@@ -1,7 +1,14 @@
 # LeisureLedger TASK_HISTORY.md
 
 ## Current Backlog
-- Wrapped Module 3: Build `/wrapped` & `/wrapped/<period>` routes, minimalist `wrapped.html` UI, and 15-day seasonal banner on `/` (Jan 1–15, Apr 1–15, Jul 1–15, Oct 1–15).
+- None. All tasks completed.
+
+## 2026-12-24 23:54:00
+- Completed Module 3 of Wrapped feature (`/wrapped` UI, routes & 15-day seasonal dashboard banner):
+  - Added `@login_required` `/wrapped` and `/wrapped/<period>` routes in `app/routes.py` with structured `stdout` logging and invalid-period fallback, and added `'wrapped'` to `RESERVED_USERNAMES`.
+  - Wired `wrapped_banner` into `index()` in `app/routes.py` (auto-displayed Jan 1–15 for prior full year and Apr/Jul/Oct 1–15 for Q1/Q2/Q3, with `/?preview_wrapped=1` dev preview support).
+  - Created minimalist `app/templates/wrapped.html` with period switcher, plain-language narrative hero card, KPI strip, up-to-15 local movie poster wall, top 3 busiest weeks spotlight, horizontal distribution cards (genres, streaming services, game platforms, book authors), and annual Goals & ⭐ Targets recap.
+  - Added seasonal banner card to `app/templates/index.html` and a **Wrapped Recaps →** link to `app/templates/metrics.html`.
 
 ## 2026-12-24 23:49:00
 - Completed Module 2 of Wrapped feature (Aggregation & Python Smart-Template Narrative Engine):

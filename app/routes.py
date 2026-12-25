@@ -6,6 +6,7 @@ import sys
 import traceback
 from app.services import TMDBService, IGDBService, OpenLibraryService, GoogleBooksService, ImageSearchService, WikipediaService, IBDBService, safe_from_timestamp
 from app.models import Movie, TVSeason, User, Game, Book, Theater, Goal, FutureMediaGoal, BacklogItem
+from app.wrapped import build_wrapped_report, get_active_wrapped_banner, get_default_period, list_available_periods, parse_period
 from app import db
 from datetime import datetime
 from collections import OrderedDict
@@ -439,6 +440,17 @@ def index():
         "book": FutureMediaGoal.query.filter_by(user_id=uid, year=current_year, category='book', is_completed=True).count(),
     }
 
+    wrapped_banner = get_active_wrapped_banner()
+    if not wrapped_banner and request.args.get('preview_wrapped') == '1':
+        preview_period = get_default_period()
+        wrapped_banner = {
+            "period": preview_period,
+            "badge": "Year in Review (Preview)" if preview_period.kind == 'year' else "Quarterly Wrapped (Preview)",
+            "title": f"Your {preview_period.label} is ready",
+            "subtitle": f"Previewing how the 15-day seasonal banner looks for {preview_period.date_range_label}.",
+            "cta": f"View {preview_period.short_label} Wrapped",
+        }
+
     return render_template('index.html', 
                          recent_movies=recent_movies, 
                          movie_count=movie_count,
@@ -460,7 +472,38 @@ def index():
                          theater_count=theater_count,
                          theater_this_year=theater_this_year,
                          current_goal=current_goal,
-                         stars=stars)
+                         stars=stars,
+                         wrapped_banner=wrapped_banner)
+
+@main.route('/wrapped')
+@main.route('/wrapped/<string:period>')
+@login_required
+def wrapped(period=None):
+    try:
+        if period:
+            parse_period(period)
+        report = build_wrapped_report(current_user.id, period_str=period)
+        available_periods = list_available_periods(current_user.id)
+        if all(p.slug != report['period'].slug for p in available_periods):
+            available_periods.insert(0, report['period'])
+        print(
+            f"INFO: [wrapped] User {current_user.id} viewed Wrapped period '{report['period'].slug}' ({report['totals']['all']} items)",
+            file=sys.stdout,
+            flush=True,
+        )
+        return render_template(
+            'wrapped.html',
+            report=report,
+            available_periods=available_periods,
+        )
+    except ValueError:
+        flash(f"Unknown Wrapped period '{period}'. Showing the latest recap instead.")
+        return redirect(url_for('main.wrapped'))
+    except Exception as e:
+        print(f"ERROR: [wrapped] Failed rendering Wrapped for user {current_user.id}: {str(e)}", file=sys.stdout, flush=True)
+        traceback.print_exc(file=sys.stdout)
+        flash("Sorry, we couldn't build your Wrapped summary right now.")
+        return redirect(url_for('main.index'))
 
 # MOVIE ROUTES
 @main.route('/movies')
@@ -2354,7 +2397,7 @@ def queue_goal(goal_id):
 
 # PUBLIC PROFILE VANITY ROUTES
 RESERVED_USERNAMES = {
-    'movies', 'tv', 'games', 'books', 'theater', 'up-next', 'metrics', 'goals',
+    'movies', 'tv', 'games', 'books', 'theater', 'up-next', 'metrics', 'goals', 'wrapped',
     'admin', 'login', 'logout', 'account', 'posters', 'static', 'api', 'register'
 }
 
