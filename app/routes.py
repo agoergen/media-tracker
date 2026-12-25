@@ -110,7 +110,33 @@ def admin_users():
             'theater': theater_count,
             'total_media': total_media
         })
-    return render_template('admin_users.html', users=users_data)
+    missing_movie_genres = Movie.query.filter(db.or_(Movie.genres.is_(None), Movie.genres == '')).count()
+    missing_tv_genres = TVSeason.query.filter(db.or_(TVSeason.genres.is_(None), TVSeason.genres == '')).count()
+    return render_template(
+        'admin_users.html',
+        users=users_data,
+        missing_movie_genres=missing_movie_genres,
+        missing_tv_genres=missing_tv_genres,
+    )
+
+@main.route('/admin/backfill-genres', methods=['POST'])
+@login_required
+@admin_required
+def admin_backfill_genres():
+    from app.backfill_genres import run_backfill_genres
+    try:
+        print(f"INFO: [admin] User {current_user.id} triggered Movie & TV genre backfill", file=sys.stdout, flush=True)
+        summary = run_backfill_genres()
+        flash(
+            f"Genre backfill complete: {summary['movies_updated']} movies and {summary['tv_updated']} TV seasons updated "
+            f"({summary['movies_skipped']} movies, {summary['tv_skipped']} TV seasons skipped)."
+        )
+    except Exception as e:
+        db.session.rollback()
+        print(f"ERROR: [admin] Genre backfill failed: {str(e)}", file=sys.stdout, flush=True)
+        traceback.print_exc(file=sys.stdout)
+        flash(f"Error during genre backfill: {str(e)}")
+    return redirect(url_for('main.admin_users'))
 
 @main.route('/admin/users/create', methods=['POST'])
 @login_required
@@ -512,6 +538,7 @@ def add_movie(tmdb_id):
         director = ", ".join([c['name'] for c in crew if c['job'] == 'Director'])
         writer = ", ".join([c['name'] for c in crew if c['job'] in ['Screenplay', 'Writer']])
         leading_actors = ", ".join([c['name'] for c in cast[:5]])
+        genres = TMDBService.extract_genres(details)
 
         # Poster
         poster_filename = None
@@ -526,6 +553,7 @@ def add_movie(tmdb_id):
             movie.director = director
             movie.writer = writer
             movie.leading_actors = leading_actors
+            movie.genres = genres
             movie.plot = details.get('overview')
             movie.poster_path = poster_filename
             movie.imdb_id = details.get('imdb_id')
@@ -573,6 +601,7 @@ def add_movie(tmdb_id):
                 director=director,
                 writer=writer,
                 leading_actors=leading_actors,
+                genres=genres,
                 plot=details.get('overview'),
                 poster_path=poster_filename,
                 imdb_id=details.get('imdb_id'),
@@ -737,6 +766,7 @@ def add_tv_season(series_id):
             season.poster_path = poster_filename
             season.user_score = details.get('vote_average')
             season.plot = details.get('overview')
+            season.genres = details.get('genres')
             
             videos = details.get('videos', {}).get('results', [])
             trailer = next((v['key'] for v in videos if v['type'] == 'Trailer' and v['site'] == 'YouTube'), None)
@@ -764,6 +794,7 @@ def add_tv_season(series_id):
                 poster_path=poster_filename,
                 user_score=details.get('vote_average'),
                 plot=details.get('overview'),
+                genres=details.get('genres'),
                 is_revisit=is_rewatch_input,
                 is_private=True if request.form.get('is_private') == 'on' else False
             )
@@ -1911,6 +1942,7 @@ def track_up_next_item(item_id):
             director = ", ".join([c['name'] for c in crew if c['job'] == 'Director'])
             writer = ", ".join([c['name'] for c in crew if c['job'] in ['Screenplay', 'Writer']])
             leading_actors = ", ".join([c['name'] for c in cast[:5]])
+            genres = TMDBService.extract_genres(details)
 
             poster_filename = item.poster_path
             if not poster_filename and details.get('poster_path'):
@@ -1940,6 +1972,7 @@ def track_up_next_item(item_id):
                 director=director,
                 writer=writer,
                 leading_actors=leading_actors,
+                genres=genres,
                 plot=details.get('overview'),
                 poster_path=poster_filename,
                 imdb_id=details.get('imdb_id'),
@@ -2001,6 +2034,7 @@ def track_up_next_item(item_id):
                 poster_path=poster_filename,
                 user_score=details.get('vote_average'),
                 plot=details.get('overview'),
+                genres=details.get('genres'),
                 trailer_url=trailer_url,
                 is_revisit=is_rewatch,
                 is_private=is_private

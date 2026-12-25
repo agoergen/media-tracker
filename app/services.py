@@ -1,4 +1,5 @@
 import os
+import sys
 import time
 import requests
 from flask import current_app
@@ -98,6 +99,24 @@ class TMDBService:
             print(f"Error searching TMDB TV: {e}")
             return []
 
+    @staticmethod
+    def extract_genres(details):
+        if not details or not isinstance(details, dict):
+            return None
+        names = [g.get('name', '').strip() for g in details.get('genres', []) if isinstance(g, dict) and g.get('name')]
+        return ", ".join(names) if names else None
+
+    @classmethod
+    def get_tv_series_details(cls, series_id):
+        series_url = f"{cls.BASE_URL}/tv/{series_id}"
+        try:
+            response = requests.get(series_url, headers=cls.get_headers())
+            response.raise_for_status()
+            return response.json()
+        except requests.exceptions.RequestException as e:
+            print(f"ERROR: [tmdb] Error getting TV series details for ID {series_id}: {e}", file=sys.stdout)
+            return None
+
     @classmethod
     def get_tv_details(cls, series_id, season_number):
         # We need series info for the name and season info for episode count/poster
@@ -105,7 +124,7 @@ class TMDBService:
         season_url = f"{cls.BASE_URL}/tv/{series_id}/season/{season_number}"
         
         try:
-            # 1. Get series level data (for network, original name)
+            # 1. Get series level data (for network, original name, genres)
             series_resp = requests.get(series_url, headers=cls.get_headers(), params={"append_to_response": "videos"})
             series_resp.raise_for_status()
             series_data = series_resp.json()
@@ -118,7 +137,7 @@ class TMDBService:
             return {
                 "series_name": series_data.get('name'),
                 "network": series_data.get('networks', [{}])[0].get('name') if series_data.get('networks') else None,
-                "episode_count": season_data.get('episodes', []),
+                "genres": cls.extract_genres(series_data),
                 "poster_path": season_data.get('poster_path') or series_data.get('poster_path'),
                 "vote_average": season_data.get('vote_average'),
                 "overview": season_data.get('overview') or series_data.get('overview'),
@@ -127,7 +146,7 @@ class TMDBService:
                 "first_air_date": series_data.get('first_air_date')
             }
         except requests.exceptions.RequestException as e:
-            print(f"Error getting TMDB TV details: {e}")
+            print(f"ERROR: [tmdb] Error getting TMDB TV details: {e}", file=sys.stdout)
             return None
 
     @classmethod

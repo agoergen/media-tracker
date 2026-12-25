@@ -47,6 +47,7 @@ class Movie(db.Model):
     revenue = db.Column(db.BigInteger)
     trailer_url = db.Column(db.String(255))
     wikipedia_url = db.Column(db.String(255))
+    genres = db.Column(db.Text)
     is_private = db.Column(db.Boolean, default=False, server_default='false', nullable=False)
 
 class Game(db.Model):
@@ -142,6 +143,7 @@ class TVSeason(db.Model):
     plot = db.Column(db.Text)
     trailer_url = db.Column(db.String(255))
     imdb_id = db.Column(db.String(20))
+    genres = db.Column(db.Text)
     is_private = db.Column(db.Boolean, default=False, server_default='false', nullable=False)
 
 class BacklogItem(db.Model):

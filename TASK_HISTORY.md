@@ -1,7 +1,16 @@
 # LeisureLedger TASK_HISTORY.md
 
 ## Current Backlog
-- None. All tasks completed.
+- Wrapped Module 2: Build `app/wrapped.py` aggregation & Python smart-template narrative engine (Q1/Q2/Q3 + Jan Full Year in Review, genres across Movies/TV/Games/Books, book authors, game platforms, streaming services, busiest weeks, up to 15 movie posters, annual goals recap).
+- Wrapped Module 3: Build `/wrapped` & `/wrapped/<period>` routes, minimalist `wrapped.html` UI, and 15-day seasonal banner on `/` (Jan 1–15, Apr 1–15, Jul 1–15, Oct 1–15).
+
+## 2026-12-24 23:42:00
+- Completed Module 1 of Wrapped feature (Movie & TV Genres schema + TMDB backfill):
+  - Added `genres` (`Text`) column to `Movie` and `TVSeason` in `app/models.py`.
+  - Created Alembic migration `c5e6f7a8b9c0_add_genres_to_movie_and_tv_season.py` chaining cleanly off `b4d5e6f7a8b9`.
+  - Added `TMDBService.extract_genres` and `TMDBService.get_tv_series_details` and included `genres` in `TMDBService.get_tv_details` (`app/services.py`).
+  - Updated `add_movie`, `add_tv_season` (add & replace paths), and `track_up_next_item` (`app/routes.py`) to persist TMDB genres.
+  - Added idempotent, cached `app/backfill_genres.py` utility, `@admin_required` `POST /admin/backfill-genres` route, and a Metadata Maintenance card on `app/templates/admin_users.html`.
 
 ## 2026-12-24 17:01:00
 - Synced `dev` branch with `main` and cleaned up unused PythonAnywhere POC:

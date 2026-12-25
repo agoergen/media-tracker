@@ -116,6 +116,24 @@
             </table>
         </div>
     </div>
+    <!-- Metadata Maintenance Card -->
+    <div style="background: var(--white); border: 1px solid var(--border-color); border-radius: 8px; padding: 1.5rem; margin-top: 2rem; box-shadow: 0 2px 6px rgba(0,0,0,0.03); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <h2 style="font-size: 1.1rem; margin: 0 0 0.35rem 0;">Metadata Maintenance: Movie &amp; TV Genres</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">
+                Missing genres: <strong>{{ missing_movie_genres }}</strong> movies · <strong>{{ missing_tv_genres }}</strong> TV seasons
+            </p>
+        </div>
+        {% if missing_movie_genres > 0 or missing_tv_genres > 0 %}
+        <form method="POST" action="{{ url_for('main.admin_backfill_genres') }}" onsubmit="this.querySelector('button').disabled=true; this.querySelector('button').innerText='Backfilling from TMDB...';">
+            <button type="submit" class="btn" style="background: var(--accent); color: #fff; border: none; padding: 8px 16px; border-radius: 4px; font-weight: 600; cursor: pointer; font-size: 0.9rem;">
+                Backfill Missing Movie &amp; TV Genres
+            </button>
+        </form>
+        {% else %}
+        <span style="font-size: 0.85rem; color: #16a34a; font-weight: 600;">✓ All Movie &amp; TV genres populated</span>
+        {% endif %}
+    </div>
 </div>
 
 <script>
