@@ -262,7 +262,7 @@ def _compute_busiest_weeks(movies, tv_seasons, games, books, limit=3):
     for week_start, items in ranked:
         week_end = week_start + timedelta(days=6)
         breakdown = Counter(item["category"] for item in items)
-        items_sorted = sorted(items, key=lambda x: (x["date"], x["title"]))
+        items_sorted = sorted(items, key=lambda x: (x["date"], x["title"] or ""))
         results.append({
             "week_start": week_start,
             "week_end": week_end,
@@ -274,7 +274,7 @@ def _compute_busiest_weeks(movies, tv_seasons, games, books, limit=3):
                 "game": breakdown.get("game", 0),
                 "book": breakdown.get("book", 0),
             },
-            "items": items_sorted,
+            "entries": items_sorted,
         })
     return results
 
@@ -409,7 +409,7 @@ def _build_narrative(period, totals, genres, authors, platforms, streaming, busi
     closing_parts = []
     if busiest_weeks:
         peak = busiest_weeks[0]
-        sample_titles = [item["title"] for item in peak["items"][:3]]
+        sample_titles = [item["title"] for item in peak["entries"][:3] if item.get("title")]
         peak_sentence = (
             f"Your busiest stretch was the week of {peak['label']}, when you logged "
             f"{_plural(peak['count'], 'item')}"

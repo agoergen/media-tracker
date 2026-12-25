@@ -503,15 +503,15 @@
                 </div>
 
                 <ul class="week-items-list">
-                    {% for item in week.items[:6] %}
+                    {% for item in week.entries[:6] %}
                     <li>
                         <span>{{ item.title }}</span>
                         <span class="week-item-cat">{{ item.category }}</span>
                     </li>
                     {% endfor %}
-                    {% if week.items|length > 6 %}
+                    {% if week.entries|length > 6 %}
                     <li style="color: var(--text-muted); font-style: italic;">
-                        <span>+ {{ week.items|length - 6 }} more</span>
+                        <span>+ {{ week.entries|length - 6 }} more</span>
                     </li>
                     {% endif %}
                 </ul>

@@ -3,6 +3,12 @@
 ## Current Backlog
 - None. All tasks completed.
 
+## 2026-12-24 23:55:00
+- Fixed Jinja2 `dict.items` collision in Wrapped busiest-weeks card:
+  - Renamed busiest-week key from `items` to `entries` in `app/wrapped.py` (and guarded null titles in week sorting).
+  - Updated `app/templates/wrapped.html` to read `week.entries`.
+  - Verified locally and pushed to `origin/dev`.
+
 ## 2026-12-24 23:54:00
 - Completed Module 3 of Wrapped feature (`/wrapped` UI, routes & 15-day seasonal dashboard banner):
   - Added `@login_required` `/wrapped` and `/wrapped/<period>` routes in `app/routes.py` with structured `stdout` logging and invalid-period fallback, and added `'wrapped'` to `RESERVED_USERNAMES`.
