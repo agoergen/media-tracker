@@ -3,6 +3,13 @@
 ## Current Backlog
 - None. All tasks completed.
 
+## 2026-12-25 07:06:00
+- Merged `dev` branch into `main` and pushed to `origin/main` (Production Rollout):
+  - Released Wrapped feature (quarterly Q1–Q3 & Jan full-year recaps, Python smart-template narratives, genres across Movies/TV/Games/Books, book authors, game platforms, streaming services, top 3 busiest weeks, up-to-15 local movie poster wall, annual Goals & ⭐ Targets recap, and 15-day seasonal dashboard banner).
+  - Included Movie & TV `genres` migration (`c5e6f7a8b9c0`) + Admin TMDB genre backfill tool and removed unused `poc_pa_checker.py`.
+  - Automatically triggered Railway Production deployment (`flask db upgrade` on startup).
+  - Switched back to `dev` for ongoing work.
+
 ## 2026-12-24 23:55:00
 - Fixed Jinja2 `dict.items` collision in Wrapped busiest-weeks card:
   - Renamed busiest-week key from `items` to `entries` in `app/wrapped.py` (and guarded null titles in week sorting).
